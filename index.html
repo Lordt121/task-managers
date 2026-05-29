@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskPulse</title>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 24px;
+      padding: 40px 32px;
+      width: 100%;
+      max-width: 420px;
+      color: white;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #f093fb, #f5576c);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .logo h1 {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #f093fb, #f5576c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tagline {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 32px;
+    }
+
+    .tabs {
+      display: flex;
+      background: rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 28px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.4);
+      transition: all 0.3s;
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, #f093fb, #f5576c);
+      color: white;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    input {
+      display: block;
+      width: 100%;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      font-size: 14px;
+      color: white;
+      outline: none;
+      transition: border 0.3s;
+    }
+
+    input::placeholder { color: rgba(255,255,255,0.25); }
+    input:focus { border-color: #f093fb; }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #f093fb, #f5576c);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: opacity 0.3s;
+    }
+
+    .btn:hover { opacity: 0.9; }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      margin-top: 8px;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ff416c, #ff4b2b);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #11998e, #38ef7d);
+    }
+
+    .btn-small {
+      width: auto;
+      padding: 8px 16px;
+      font-size: 13px;
+      display: inline-block;
+      margin-right: 8px;
+      margin-top: 10px;
+    }
+
+    #dashboard-section { display: none; }
+
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .welcome-text h2 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .welcome-text p {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+    }
+
+    .logout-btn {
+      background: rgba(255,255,255,0.08);
+      border: none;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      margin-top: 24px;
+    }
+
+    .task-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .task-card h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .task-card .desc {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 6px;
+    }
+
+    .task-card .deadline {
+      font-size: 12px;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: 8px;
+    }
+
+    .countdown {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f093fb;
+      margin-bottom: 10px;
+    }
+
+    .countdown.urgent { color: #ff4b2b; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- AUTH -->
+  <div id="auth-section">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <h1>TaskPulse</h1>
+    </div>
+    <p class="tagline">Stay ahead. Stay organized.</p>
+
+    <div class="tabs">
+      <div class="tab active" id="tab-login" onclick="switchTab('login')">Login</div>
+      <div class="tab" id="tab-register" onclick="switchTab('register')">Register</div>
+    </div>
+
+    <div id="login-form">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="you@example.com" />
+      <label>Password</label>
+      <input type="password" id="login-password" placeholder="••••••••" />
+      <button class="btn" onclick="login()">Login →</button>
+    </div>
+
+    <div id="register-form" style="display:none">
+      <label>Full Name</label>
+      <input type="text" id="reg-name" placeholder="Your name" />
+      <label>Email</label>
+      <input type="email" id="reg-email" placeholder="you@example.com" />
+      <label>Password</label>
+      <input type="password" id="reg-password" placeholder="••••••••" />
+      <button class="btn" onclick="register()">Create Account →</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard-section">
+    <div class="dashboard-header">
+      <div class="welcome-text">
+        <h2>Hey, <span id="user-name"></span> 👋</h2>
+        <p>Here are your tasks</p>
+      </div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="section-title">Add New Task</div>
+    <label>Task Title</label>
+    <input type="text" id="task-title" placeholder="What needs to be done?" />
+    <label>Description</label>
+    <input type="text" id="task-desc" placeholder="More details..." />
+    <label>Deadline</label>
+    <input type="datetime-local" id="task-deadline" />
+    <button class="btn" onclick="addTask()">+ Add Task</button>
+
+    <div class="section-title">My Tasks</div>
+    <div id="task-list"></div>
+  </div>
+
+</div>
+
+<script>
+  emailjs.init("L1Jl-HWYmOILuYO4a");
+
+  let currentUser = null;
+
+  function getUsers() { return JSON.parse(localStorage.getItem('users')) || []; }
+  function saveUsers(u) { localStorage.setItem('users', JSON.stringify(u)); }
+  function getTasks() { return JSON.parse(localStorage.getItem('tasks_' + currentUser.email)) || []; }
+  function saveTasks(t) { localStorage.setItem('tasks_' + currentUser.email, JSON.stringify(t)); }
+
+  function switchTab(tab) {
+    document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+    document.getElementById('tab-login').className = 'tab' + (tab === 'login' ? ' active' : '');
+    document.getElementById('tab-register').className = 'tab' + (tab === 'register' ? ' active' : '');
+  }
+
+  function register() {
+    const name = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value.trim();
+    if (!name || !email || !password) { alert('Please fill all fields'); return; }
+    const users = getUsers();
+    if (users.find(u => u.email === email)) { alert('Email already registered'); return; }
+    users.push({ name, email, password });
+    saveUsers(users);
+    alert('Account created! Please login.');
+    switchTab('login');
+  }
+
+  function login() {
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value.trim();
+    if (!email || !password) { alert('Please fill all fields'); return; }
+    const user = getUsers().find(u => u.email === email && u.password === password);
+    if (!user) { alert('Invalid email or password'); return; }
+    currentUser = user;
+    showDashboard();
+  }
+
+  function logout() {
+    currentUser = null;
+    document.getElementById('dashboard-section').style.display = 'none';
+    document.getElementById('auth-section').style.display = 'block';
+  }
+
+  function showDashboard() {
+    document.getElementById('auth-section').style.display = 'none';
+    document.getElementById('dashboard-section').style.display = 'block';
+    document.getElementById('user-name').textContent = currentUser.name;
+    renderTasks();
+  }
+
+  function addTask() {
+    const title = document.getElementById('task-title').value.trim();
+    const desc = document.getElementById('task-desc').value.trim();
+    const deadline = document.getElementById('task-deadline').value;
+    if (!title || !deadline) { alert('Title and deadline are required'); return; }
+    const tasks = getTasks();
+    tasks.push({ id: Date.now(), title, desc, deadline, done: false, reminded: false });
+    saveTasks(tasks);
+    document.getElementById('task-title').value = '';
+    document.getElementById('task-desc').value = '';
+    document.getElementById('task-deadline').value = '';
+    renderTasks();
+  }
+
+  function deleteTask(id) {
+    saveTasks(getTasks().filter(t => t.id !== id));
+    renderTasks();
+  }
+
+  function markDone(id) {
+    saveTasks(getTasks().map(t => t.id === id ? {...t, done: true} : t));
+    renderTasks();
+  }
+
+  function renderTasks() {
+    const tasks = getTasks();
+    const list = document.getElementById('task-list');
+    if (tasks.length === 0) {
+      list.innerHTML = '<p style="color:rgba(255,255,255,0.3);font-size:14px;">No tasks yet. Add one above!</p>';
+      return;
+    }
+    list.innerHTML = tasks.map(task => `
+      <div class="task-card">
+        <h4>${task.done ? '✅ ' : ''}${task.title}</h4>
+        <p class="desc">${task.desc}</p>
+        <p class="deadline">📅 ${new Date(task.deadline).toLocaleString()}</p>
+        <div class="countdown" id="countdown-${task.id}"></div>
+        <button class="btn btn-success btn-small" onclick="markDone(${task.id})">✓ Done</button>
+        <button class="btn btn-danger btn-small" onclick="deleteTask(${task.id})">✕ Delete</button>
+      </div>
+    `).join('');
+    startCountdowns();
+  }
+
+  function startCountdowns() {
+    getTasks().forEach(task => {
+      if (task.done) return;
+      const el = document.getElementById('countdown-' + task.id);
+      if (!el) return;
+      const interval = setInterval(() => {
+        const diff = new Date(task.deadline).getTime() - new Date().getTime();
+        if (diff <= 0) {
+          el.textContent = '⏰ Time is up!';
+          el.className = 'countdown urgent';
+          clearInterval(interval);
+          alert('🔔 ALARM! Time is up for: ' + task.title);
+          return;
+        }
+        if (diff <= 30 * 60 * 1000 && !task.reminded) {
+          sendReminder(task);
+          saveTasks(getTasks().map(t => t.id === task.id ? {...t, reminded: true} : t));
+          task.reminded = true;
+        }
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        el.textContent = `⏳ ${d}d ${h}h ${m}m ${s}s remaining`;
+      }, 1000);
+    });
+  }
+
+  function sendReminder(task) {
+    emailjs.send("service_hxwa329", "template_19mmbda", {
+      to_name: currentUser.name,
+      to_email: currentUser.email,
+      task_name: task.title,
+      deadline: new Date(task.deadline).toLocaleString()
+    }).catch(err => console.error('Email error:', err));
+  }
+</script>
+</body>
+</html>
